@@ -58,6 +58,7 @@ export const createDemoData = (): AppData => {
     const key = dateForMonth(m);
     students.forEach((s, i) => {
       if (m < -3 && i > 5) return;
+      if (key.slice(0, 7) < s.admitted_on.slice(0, 7)) return;
       const amount = feeFor(s, classes);
       const fee: Fee = { id: `fee-${m + 5}-${i}`, student_id: s.id, fee_month: key, amount_due: amount, due_date: `${key.slice(0, 7)}-10`, waived: false };
       fees.push(fee);
