@@ -62,9 +62,8 @@ function App() {
   const [authReady, setAuthReady] = useState(!db);
   const [user, setUser] = useState<User | null>(null);
   const [authorized, setAuthorized] = useState<boolean | null>(null);
-  const [loginPhone, setLoginPhone] = useState('');
-  const [otp, setOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('sandeeptiwari3901@gmail.com');
+  const [loginPassword, setLoginPassword] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
   const [authError, setAuthError] = useState('');
 
@@ -264,14 +263,11 @@ function App() {
     if (db && user) { const { error } = await db.from('edu_reminder_logs').insert({ teacher_id: user.id, student_id: student.id, fee_id: fee.id, prepared_at: entry.prepared_at, kind }); if (error) { notify(`Could not log reminder: ${error.message}`); return; } }
     setData(d => ({ ...d, reminders: [entry, ...d.reminders] })); notify('WhatsApp reminder prepared in a new tab');
   }
-  async function sendOtp(event: FormEvent) {
+  async function signIn(event: FormEvent) {
     event.preventDefault(); if (!db) return;
-    setLoginBusy(true); setAuthError(''); const { error } = await db.auth.signInWithOtp({ phone: loginPhone, options: { shouldCreateUser: false } });
-    setLoginBusy(false); if (error) setAuthError(error.message); else { setOtpSent(true); notify('Verification code sent'); }
-  }
-  async function verifyOtp(event: FormEvent) {
-    event.preventDefault(); if (!db) return;
-    setLoginBusy(true); setAuthError(''); const { error } = await db.auth.verifyOtp({ phone: loginPhone, token: otp, type: 'sms' }); setLoginBusy(false); if (error) setAuthError(error.message);
+    setLoginBusy(true); setAuthError('');
+    const { error } = await db.auth.signInWithPassword({ email: loginEmail.trim(), password: loginPassword });
+    setLoginBusy(false); if (error) setAuthError(error.message);
   }
   async function logout() { if (db) await db.auth.signOut(); setAuthorized(false); setUser(null); }
   async function saveTeacherProfile() {
@@ -280,7 +276,7 @@ function App() {
     setTeacherName(teacherName.trim() || DEFAULT_TEACHER_NAME); notify('Teacher profile saved');
   }
 
-  if (live && (!authReady || !authorized)) return <LoginScreen authReady={authReady} otpSent={otpSent} phone={loginPhone} setPhone={setLoginPhone} otp={otp} setOtp={setOtp} busy={loginBusy} error={authError} sendOtp={sendOtp} verifyOtp={verifyOtp}/>;
+  if (live && (!authReady || !authorized)) return <LoginScreen authReady={authReady} email={loginEmail} setEmail={setLoginEmail} password={loginPassword} setPassword={setLoginPassword} busy={loginBusy} error={authError} signIn={signIn}/>;
   const pageTitle = page === 'Dashboard' ? `Good morning, ${teacherName.split(' ')[0]}` : page;
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu ? 'is-open' : ''}`}>
@@ -328,10 +324,10 @@ function pageSubtitle(page: Page) {
   const copy: Record<Page, string> = { Dashboard: 'Your tuition business, thoughtfully in view.', Students: 'Keep every student profile and class in one tidy place.', Attendance: 'A quick, calm check-in for every class session.', 'Classes & Fees': 'Set class rates and see each class at a glance.', 'Fee Management': 'Track monthly fees and record payments as they arrive.', Dues: 'Know what is outstanding and follow up with care.', Analytics: 'Understand the rhythm of your classes and collections.', Notifications: 'A quiet place for teacher reminders and follow-ups.', Settings: 'Tune your workspace to the way you teach.' }; return copy[page];
 }
 
-function LoginScreen(props: { authReady: boolean; otpSent: boolean; phone: string; setPhone: (s: string) => void; otp: string; setOtp: (s: string) => void; busy: boolean; error: string; sendOtp: (e: FormEvent) => void; verifyOtp: (e: FormEvent) => void }) {
-  return <div className="login-page"><div className="login-art"><div className="login-brand"><div className="brand-mark"><GraduationCap size={21}/></div><b>EduLedger</b></div><div className="login-art-content"><div className="login-spark">✦</div><h1>A little more clarity<br/>in every class.</h1><p>Your students, attendance and fees together in one calm workspace.</p><div className="art-stat"><div><span>ACTIVE STUDENTS</span><b>All in one view</b></div><div><span>DAILY ATTENDANCE</span><b>Mark in seconds</b></div></div></div><span className="login-art-footer">PRIVATE BY DESIGN · FOR TEACHERS</span></div><div className="login-form-side"><div className="login-form-wrap"><div className="login-mobile-brand"><div className="brand-mark"><GraduationCap size={20}/></div><b>EduLedger</b></div><div className="login-kicker"><ShieldCheck size={15}/> TEACHER ACCESS ONLY</div><h2>{!props.authReady ? 'Checking your session…' : props.otpSent ? 'Enter your code' : 'Welcome back'}</h2><p>{props.otpSent ? `We sent a verification code to ${props.phone}.` : 'Sign in with your registered teacher phone number.'}</p>{props.error && <div className="login-error">{props.error}</div>}
-      {props.otpSent ? <form onSubmit={props.verifyOtp}><label>One-time code<input autoFocus required inputMode="numeric" value={props.otp} onChange={e => props.setOtp(e.target.value)} placeholder="6-digit code"/></label><button className="button primary-button login-submit" disabled={props.busy}>{props.busy ? 'Verifying…' : 'Verify and continue'}<ArrowUpRight size={16}/></button><button type="button" className="text-button" onClick={() => props.setPhone(props.phone)}>Use a different number</button></form> : <form onSubmit={props.sendOtp}><label>Teacher phone number<input autoFocus required type="tel" value={props.phone} onChange={e => props.setPhone(e.target.value)} placeholder="+91 98765 43210"/></label><button className="button primary-button login-submit" disabled={props.busy || !props.authReady}>{props.busy ? 'Sending code…' : 'Send secure login code'}<ArrowUpRight size={16}/></button></form>}
-      <div className="login-security"><ShieldCheck size={16}/><span>Only approved teacher accounts can access student records. Public registration is disabled.</span></div><small className="login-help">Authentication uses the phone OTP provider configured in Supabase.</small>
+function LoginScreen(props: { authReady: boolean; email: string; setEmail: (s: string) => void; password: string; setPassword: (s: string) => void; busy: boolean; error: string; signIn: (e: FormEvent) => void }) {
+  return <div className="login-page"><div className="login-art"><div className="login-brand"><div className="brand-mark"><GraduationCap size={21}/></div><b>EduLedger</b></div><div className="login-art-content"><div className="login-spark">✦</div><h1>A little more clarity<br/>in every class.</h1><p>Your students, attendance and fees together in one calm workspace.</p><div className="art-stat"><div><span>ACTIVE STUDENTS</span><b>All in one view</b></div><div><span>DAILY ATTENDANCE</span><b>Mark in seconds</b></div></div></div><span className="login-art-footer">PRIVATE BY DESIGN · FOR TEACHERS</span></div><div className="login-form-side"><div className="login-form-wrap"><div className="login-mobile-brand"><div className="brand-mark"><GraduationCap size={20}/></div><b>EduLedger</b></div><div className="login-kicker"><ShieldCheck size={15}/> TEACHER ACCESS ONLY</div><h2>{!props.authReady ? 'Checking your session…' : 'Welcome back'}</h2><p>Sign in with your registered teacher email and password.</p>{props.error && <div className="login-error">{props.error}</div>}
+      <form onSubmit={props.signIn}><label>Teacher email<input autoFocus required type="email" value={props.email} onChange={e => props.setEmail(e.target.value)} placeholder="teacher@example.com"/></label><label>Password<input required type="password" value={props.password} onChange={e => props.setPassword(e.target.value)} placeholder="Enter your password"/></label><button className="button primary-button login-submit" disabled={props.busy || !props.authReady}>{props.busy ? 'Signing in…' : 'Sign in securely'}<ArrowUpRight size={16}/></button></form>
+      <div className="login-security"><ShieldCheck size={16}/><span>Only approved teacher accounts can access student records. Public registration is disabled.</span></div><small className="login-help">Authentication uses Supabase email/password with teacher allowlist protection.</small>
     </div></div></div>;
 }
 
