@@ -73,8 +73,12 @@ function App() {
     if (!db) {
       const savedName = localStorage.getItem('eduledger-teacher-name');
       const savedPhone = localStorage.getItem('eduledger-teacher-phone');
-      if (savedName) setTeacherName(savedName);
-      if (savedPhone) setTeacherPhone(savedPhone);
+      const nextName = savedName && savedName !== 'Teacher Admin' ? savedName : DEFAULT_TEACHER_NAME;
+      const nextPhone = savedPhone || DEFAULT_TEACHER_PHONE;
+      setTeacherName(nextName);
+      setTeacherPhone(nextPhone);
+      localStorage.setItem('eduledger-teacher-name', nextName);
+      localStorage.setItem('eduledger-teacher-phone', nextPhone);
     }
   }, []);
   useEffect(() => {
