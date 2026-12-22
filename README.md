@@ -1,23 +1,65 @@
-# EduLedger — Tuition fee tracking starter
+# EduLedger
 
-Mobile-first React + TypeScript + Vite interface for teacher student records and tuition fee overview. Demo includes student adding/removing locally, search, teacher/guardian preview, sample dashboard analytics.
+EduLedger is a teacher-only tuition workspace for student records, attendance, manual fee tracking, dues, and teacher-controlled WhatsApp reminders. It is built with React, TypeScript, Vite, Supabase, and Recharts.
 
-## Run
+## What is included
 
-```bash
+- Dashboard cards, fee collection and attendance charts, class distribution, and follow-up list.
+- Student directory with search, class and status filters, profile edits, and archive status.
+- Daily attendance by class with Present, Absent, Late, and On Leave statuses, quick actions, remarks, and CSV export.
+- Custom class fees, student fee overrides, monthly fee generation, partial payment entries, manual payment methods, and outstanding balance views.
+- Dues by student and class; fee reminders open a teacher-reviewed WhatsApp message. EduLedger does not send guardian messages automatically.
+- Revenue, attendance, payment method, and enrollment visualizations calculated from stored records.
+- A local sample workspace when Supabase environment variables are absent. It is labeled as sample data and stored only in this browser.
+- Supabase phone OTP login and teacher allowlisting when the public URL and anon key are configured.
+
+There is no guardian or student login, public registration, online checkout, QR payment feature, or payment proof upload.
+
+## Run locally
+
+```sh
 npm install
 npm run dev
+```
+
+Create a production build with:
+
+```sh
 npm run build
 ```
 
-## Important status
+Run the fee calculation checks with:
 
-This is a frontend starter with sample/local state. It is NOT production-ready yet: real OTP auth, persistent Supabase CRUD, guardian-to-child authorization, secure private payment-proof uploads, teacher payment verification, receipts, WhatsApp Business reminders, and real analytics need backend integration/configuration. The guardian pay button is a demo placeholder. Do not input actual student personal data into this version.
+```sh
+npm test
+```
 
-## Vercel
+## Supabase setup
 
-Import GitHub repo in Vercel; framework Vite; build `npm run build`; output `dist`. For future Supabase integration, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as Vercel environment variables. Never put service-role or WhatsApp API secrets in Vite variables.
+1. Create a Supabase project and enable phone OTP in Authentication. Configure an SMS provider in Supabase; the browser app never stores that provider's secret.
+2. Apply [`supabase/schema.sql`](supabase/schema.sql) in the SQL editor.
+3. Provision the teacher's Auth user and matching `edu_teachers` row using a trusted admin process. The application has no sign-up route and cannot add allowlisted teachers.
+4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to `.env.local` for local work. Add the same public values to the hosting environment for a deployed build.
+5. Use a fresh, private database for real student records. The schema creates `edu_*` tables and enables row-level security for each teacher.
 
-## Supabase
+Only the public anon key belongs in this client application. Never expose a service-role key in the browser or commit one to Git.
 
-Review `supabase/schema.sql` before running. Secure role policies and server-side payment/reminder workflows require further hardening before use with real records.
+### Existing starter schema
+
+The `edu_*` tables are separate from the original starter tables. This keeps the SQL setup additive and avoids deleting historical fee or attendance records. When the script finds legacy starter tables, it removes their old browser policies so guardian-linked data is no longer available through the Data API. The tables remain intact for a reviewed backup or migration; do not drop them until their data has been backed up and migrated.
+
+## Data behavior
+
+- Without Supabase settings, edits are saved in browser `localStorage` and do not sync between devices.
+- With Supabase settings, the dashboard starts empty and loads from Supabase after an approved teacher signs in.
+- Monthly fees snapshot the current class or student fee when generated. Later fee changes do not rewrite an existing fee record.
+- Payment history is append-only in the UI. Attendance can be edited for a recorded session, with one student record per session enforced by a unique constraint.
+- CSV exports are available for students, fee records, and attendance. Use the browser print dialog for a printable view.
+- Reminder messages are prepared in a new WhatsApp tab for the teacher to review and send manually. No guardian notification is sent by EduLedger.
+
+## Deploy to Vercel
+
+Import this repository into Vercel with the Vite preset and `npm run build` as the build command. Add the Supabase public environment variables before deploying to enable the protected login. `vercel.json` routes app paths to the Vite entry point.
+
+No Supabase or Vercel credentials are committed to this repository. A live deployment also requires the teacher Auth account, allowlist row, SMS provider, and database schema to be configured in the project dashboard.
+
