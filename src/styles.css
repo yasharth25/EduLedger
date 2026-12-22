@@ -30,3 +30,9 @@
 
 @media(max-width:640px){.profile-detail-grid{grid-template-columns:1fr}.student-profile-stats{grid-template-columns:repeat(2,1fr)}.student-profile-hero{align-items:flex-start;flex-wrap:wrap}.profile-fee{margin-left:auto}.profile-fee-row{grid-template-columns:1fr auto}.profile-fee-row>span:nth-child(3){display:none}.student-form{grid-template-columns:1fr;gap:9px}.student-form-intro{display:block}.student-progress{justify-content:flex-start;margin-top:10px;gap:4px}.student-progress span{font-size:7px}.student-progress b{height:19px;width:19px}.student-form-section{padding:10px}.student-section-heading b{font-size:11px}.student-section-heading small{font-size:7px}}
 
+/* Keep every form control aligned under its label, especially on narrow screens. */
+.student-form-section label{display:grid!important;grid-template-columns:1fr!important;align-items:stretch!important;width:100%;min-width:0;color:#4b4960;font-size:11px;font-weight:700;line-height:1.25}
+.student-form-section label input,.student-form-section label select,.student-form-section label textarea{display:block;width:100%;min-width:0;margin:0;font-size:11px;line-height:1.2}
+.student-section-heading b{font-size:14px}.student-section-heading small{font-size:10px}.student-section-heading em{font-size:9px}.student-form-intro p{font-size:11px}
+.modal-heading h2{font-size:20px}.student-form-kicker{font-size:10px}.student-progress span{font-size:9px}
+
