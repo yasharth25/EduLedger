@@ -106,7 +106,12 @@ function App() {
     ]);
     const errors = [classes, students, fees, payments, sessions, attendance, reminders].filter(x => x.error);
     if (errors.length) { notify(`Unable to load records: ${errors[0].error?.message ?? 'database error'}`); return; }
-    setData({ classes: (classes.data ?? []) as TuitionClass[], students: (students.data ?? []) as Student[], fees: (fees.data ?? []) as Fee[], payments: (payments.data ?? []) as AppData['payments'], sessions: (sessions.data ?? []) as AppData['sessions'], attendance: (attendance.data ?? []) as AppData['attendance'], reminders: (reminders.data ?? []) as AppData['reminders'] });
+    const nextStudents = (students.data ?? []) as Student[];
+    const nextFees = ((fees.data ?? []) as Fee[]).filter(fee => {
+      const student = nextStudents.find(row => row.id === fee.student_id);
+      return !student?.admitted_on || student.admitted_on.slice(0, 7) <= fee.fee_month.slice(0, 7);
+    });
+    setData({ classes: (classes.data ?? []) as TuitionClass[], students: nextStudents, fees: nextFees, payments: (payments.data ?? []) as AppData['payments'], sessions: (sessions.data ?? []) as AppData['sessions'], attendance: (attendance.data ?? []) as AppData['attendance'], reminders: (reminders.data ?? []) as AppData['reminders'] });
   };
   useEffect(() => { if (authorized && db && user) void refresh(); }, [authorized, user]);
   useEffect(() => { if (data.classes.length && !selectedClass) setSelectedClass(data.classes[0].id); }, [data.classes, selectedClass]);
