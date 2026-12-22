@@ -2,6 +2,10 @@
 
 EduLedger is a teacher-only tuition workspace for student records, attendance, manual fee tracking, dues, and teacher-controlled WhatsApp reminders. It is built with React, TypeScript, Vite, Supabase, and Recharts.
 
+### Live app
+
+Open the deployed teacher workspace at [edu-ledger-self.vercel.app](https://edu-ledger-self.vercel.app/). It opens in sample workspace mode until Supabase public environment variables and the teacher allowlist are configured.
+
 ## What is included
 
 - Dashboard cards, fee collection and attendance charts, class distribution, and follow-up list.
