@@ -33,6 +33,7 @@ create table if not exists public.edu_students (
   student_code text not null,
   full_name text not null,
   school_name text,
+  board text check (board is null or board in ('CBSE', 'ICSE', 'UP Board')),
   guardian_name text,
   guardian_phone text,
   alternate_phone text,
