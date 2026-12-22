@@ -6,7 +6,7 @@ export type TuitionClass = { id: string; name: string; monthly_fee: number };
 export type Student = {
   id: string; student_code: string; full_name: string; class_id: string;
   guardian_name: string; guardian_phone: string; alternate_phone?: string;
-  address?: string; school_name?: string; monthly_fee_override: number | null;
+  address?: string; school_name?: string; board?: string; monthly_fee_override: number | null;
   admitted_on: string; left_on?: string | null; status: StudentStatus; notes?: string;
 };
 export type Fee = { id: string; student_id: string; fee_month: string; amount_due: number; due_date: string; waived: boolean; waiver_reason?: string | null; notes?: string | null };
