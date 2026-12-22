@@ -39,7 +39,10 @@ export const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).m
 
 export const createDemoData = (): AppData => {
   const classes: TuitionClass[] = [
-    { id: 'class-6', name: 'Class 6', monthly_fee: 900 }, { id: 'class-7', name: 'Class 7', monthly_fee: 1100 },
+    { id: 'class-1', name: 'Class 1', monthly_fee: 500 }, { id: 'class-2', name: 'Class 2', monthly_fee: 600 },
+    { id: 'class-3', name: 'Class 3', monthly_fee: 700 }, { id: 'class-4', name: 'Class 4', monthly_fee: 800 },
+    { id: 'class-5', name: 'Class 5', monthly_fee: 850 }, { id: 'class-6', name: 'Class 6', monthly_fee: 900 },
+    { id: 'class-7', name: 'Class 7', monthly_fee: 1100 },
     { id: 'class-8', name: 'Class 8', monthly_fee: 1300 }, { id: 'class-9', name: 'Class 9', monthly_fee: 1600 },
     { id: 'class-10', name: 'Class 10', monthly_fee: 2000 },
   ];
@@ -83,7 +86,16 @@ export const createDemoData = (): AppData => {
 export const loadDemoData = (): AppData => {
   try {
     const value = localStorage.getItem('eduledger-demo-v2');
-    if (value) return { ...createDemoData(), ...JSON.parse(value) as Partial<AppData> };
+    if (value) {
+      const saved = JSON.parse(value) as Partial<AppData>;
+      const base = createDemoData();
+      const savedClasses = Array.isArray(saved.classes) ? saved.classes : [];
+      const classes = [
+        ...base.classes.map(baseClass => savedClasses.find(savedClass => savedClass.id === baseClass.id) ?? baseClass),
+        ...savedClasses.filter(savedClass => !base.classes.some(baseClass => baseClass.id === savedClass.id)),
+      ];
+      return { ...base, ...saved, classes };
+    }
   } catch { /* start with the local sample workspace if its saved copy is invalid */ }
   return createDemoData();
 };
