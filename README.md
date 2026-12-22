@@ -2,10 +2,6 @@
 
 EduLedger is a teacher-only tuition workspace for student records, attendance, manual fee tracking, dues, and teacher-controlled WhatsApp reminders. It is built with React, TypeScript, Vite, Supabase, and Recharts.
 
-### Live app
-
-Open the deployed teacher workspace at [edu-ledger-self.vercel.app](https://edu-ledger-self.vercel.app/). It opens in sample workspace mode until Supabase public environment variables and the teacher allowlist are configured.
-
 ## What is included
 
 - Dashboard cards, fee collection and attendance charts, class distribution, and follow-up list.
@@ -18,6 +14,12 @@ Open the deployed teacher workspace at [edu-ledger-self.vercel.app](https://edu-
 - Supabase phone OTP login and teacher allowlisting when the public URL and anon key are configured.
 
 There is no guardian or student login, public registration, online checkout, QR payment feature, or payment proof upload.
+
+## Live app
+
+Open the deployed teacher workspace at [edu-ledger-self.vercel.app](https://edu-ledger-self.vercel.app/). It opens in sample workspace mode until Supabase public environment variables and the teacher allowlist are configured.
+
+The sample profile starts with teacher name **Sandeep Tiwari** and contact number **8299259407**. You can change both from Settings in sample mode.
 
 ## Run locally
 
@@ -55,6 +57,7 @@ The `edu_*` tables are separate from the original starter tables. This keeps the
 ## Data behavior
 
 - Without Supabase settings, edits are saved in browser `localStorage` and do not sync between devices.
+- In sample mode, adding a student appends to the example records; it does not remove the demo students automatically. To use a clean real workspace, configure Supabase first. The Supabase workspace starts empty and new students are saved to the protected database.
 - With Supabase settings, the dashboard starts empty and loads from Supabase after an approved teacher signs in.
 - Monthly fees snapshot the current class or student fee when generated. Later fee changes do not rewrite an existing fee record.
 - Payment history is append-only in the UI. Attendance can be edited for a recorded session, with one student record per session enforced by a unique constraint.
