@@ -95,7 +95,12 @@ export const loadDemoData = (): AppData => {
         ...base.classes.map(baseClass => savedClasses.find(savedClass => savedClass.id === baseClass.id) ?? baseClass),
         ...savedClasses.filter(savedClass => !base.classes.some(baseClass => baseClass.id === savedClass.id)),
       ];
-      return { ...base, ...saved, classes };
+      const students = Array.isArray(saved.students) ? saved.students : base.students;
+      const fees = (Array.isArray(saved.fees) ? saved.fees : base.fees).filter(fee => {
+        const student = students.find(row => row.id === fee.student_id);
+        return !student?.admitted_on || student.admitted_on.slice(0, 7) <= fee.fee_month.slice(0, 7);
+      });
+      return { ...base, ...saved, classes, students, fees };
     }
   } catch { /* start with the local sample workspace if its saved copy is invalid */ }
   return createDemoData();
