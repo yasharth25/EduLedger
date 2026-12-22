@@ -32,6 +32,8 @@ const navItems = [
 type Page = typeof navItems[number]['label'];
 const blankStudent = { full_name: '', student_code: '', class_id: '', guardian_name: '', guardian_phone: '', school_name: '', address: '', monthly_fee_override: '', admitted_on: today(), notes: '' };
 const paymentColors = ['#7157ee', '#20a88a', '#f3ad52', '#ea7187'];
+const DEFAULT_TEACHER_NAME = 'Sandeep Tiwari';
+const DEFAULT_TEACHER_PHONE = '8299259407';
 
 function App() {
   const [data, setData] = useState<AppData>(() => db ? { classes: [], students: [], fees: [], payments: [], sessions: [], attendance: [], reminders: [] } : loadDemoData());
@@ -55,8 +57,8 @@ function App() {
   const [filterClass, setFilterClass] = useState('All classes');
   const [filterStatus, setFilterStatus] = useState('All statuses');
   const [toast, setToast] = useState('');
-  const [teacherName, setTeacherName] = useState('Teacher Admin');
-  const [teacherPhone, setTeacherPhone] = useState('');
+  const [teacherName, setTeacherName] = useState(DEFAULT_TEACHER_NAME);
+  const [teacherPhone, setTeacherPhone] = useState(DEFAULT_TEACHER_PHONE);
   const [authReady, setAuthReady] = useState(!db);
   const [user, setUser] = useState<User | null>(null);
   const [authorized, setAuthorized] = useState<boolean | null>(null);
@@ -67,7 +69,14 @@ function App() {
   const [authError, setAuthError] = useState('');
 
   useEffect(() => { if (!db) localStorage.setItem('eduledger-demo-v2', JSON.stringify(data)); }, [data]);
-  useEffect(() => { if (!db) { const savedName = localStorage.getItem('eduledger-teacher-name'); if (savedName) setTeacherName(savedName); } }, []);
+  useEffect(() => {
+    if (!db) {
+      const savedName = localStorage.getItem('eduledger-teacher-name');
+      const savedPhone = localStorage.getItem('eduledger-teacher-phone');
+      if (savedName) setTeacherName(savedName);
+      if (savedPhone) setTeacherPhone(savedPhone);
+    }
+  }, []);
   useEffect(() => {
     if (!db) return;
     let active = true;
@@ -253,8 +262,8 @@ function App() {
   async function logout() { if (db) await db.auth.signOut(); setAuthorized(false); setUser(null); }
   async function saveTeacherProfile() {
     if (db && user) { const { error } = await db.from('edu_teachers').update({ full_name: teacherName.trim() }).eq('id', user.id); if (error) { notify(`Could not save profile: ${error.message}`); return; } }
-    else localStorage.setItem('eduledger-teacher-name', teacherName.trim());
-    setTeacherName(teacherName.trim() || 'Teacher Admin'); notify('Teacher profile saved');
+    else { localStorage.setItem('eduledger-teacher-name', teacherName.trim()); localStorage.setItem('eduledger-teacher-phone', teacherPhone.trim()); }
+    setTeacherName(teacherName.trim() || DEFAULT_TEACHER_NAME); notify('Teacher profile saved');
   }
 
   if (live && (!authReady || !authorized)) return <LoginScreen authReady={authReady} otpSent={otpSent} phone={loginPhone} setPhone={setLoginPhone} otp={otp} setOtp={setOtp} busy={loginBusy} error={authError} sendOtp={sendOtp} verifyOtp={verifyOtp}/>;
